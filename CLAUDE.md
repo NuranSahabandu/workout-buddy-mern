@@ -30,6 +30,7 @@ npm run preview  # preview production build locally
 - `PORT` — server port (default 4000)
 - `MONGO_URI` — MongoDB Atlas connection string
 - `SECRET` — JWT signing secret
+- `GEMINI_API_KEY` — Google Gemini API key for the chatbot
 
 **frontend/.env**:
 - `VITE_API_URL` — backend base URL (e.g. `http://localhost:4000` for local dev, Render URL for production)
@@ -37,11 +38,13 @@ npm run preview  # preview production build locally
 ## Architecture
 
 ### Backend (`backend/`)
-- **server.js** — Express app setup, open CORS (`cors()` with no config — all origins allowed), Mongoose connection, route mounting; logs every request path + method
+- **server.js** — Express app setup, open CORS (`cors()` with no config — all origins allowed), Mongoose connection, route mounting; logs every request path + method; health check at `GET /` returns `{ status: 'OK', message: '...' }`
 - **routes/workouts.js** — all routes protected by `requireAuth` middleware; GET/POST on `/api/workouts`, GET/DELETE/PATCH on `/api/workouts/:id`
 - **routes/user.js** — `POST /api/user/login` and `POST /api/user/signup` (public); `PATCH /api/user/profile` (protected)
+- **routes/chatbot.js** — `POST /api/chatbot` (public); forwards message to `chatWithBot` controller
 - **controllers/workoutController.js** — `getWorkouts`, `getWorkout`, `createWorkout`, `deleteWorkout`, `updateWorkout`; all scoped to `req.user._id`; `getWorkouts` sorts by `createdAt: -1` (newest first); `createWorkout` returns `emptyFields` array for client-side validation feedback
 - **controllers/userController.js** — `loginUser` (returns `{ email, name, token }`) and `signupUser` (returns `{ email, token }`, no name); `updateProfile` (updates name/email/password, returns `{ email, name }`)
+- **controllers/chatbotController.js** — `chatWithBot`; accepts `{ message }` in request body, calls Google Gemini (`gemini-2.5-flash`) via `@google/genai` SDK; system-prompted as "FitBot" — fitness-only replies, ≤150 words, no medical diagnoses; returns `{ reply }` or 500 on error
 - **models/WorkoutModel.js** — `{ title: String, reps: Number, load: Number, user_id: String, timestamps }`
 - **models/userModel.js** — `{ email: String (unique), password: String (bcrypt hash), name: String (optional) }`; static methods: `signup`, `login`, `updateProfile`; `updateProfile` requires current password verification when changing email or password
 - **middleware/requireauth.js** — verifies JWT from `Authorization: Bearer <token>` header, attaches `req.user`
