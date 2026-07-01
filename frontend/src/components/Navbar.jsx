@@ -23,6 +23,7 @@ const Navbar = () => {
                     {user &&
                         <div>
                             <span>{user.name || user.email}</span>
+                            <Link to='/chatbot'>FitBot</Link>
                             <Link to='/profile'>Profile</Link>
                             <button onClick={handleClick}>Log out</button>
                         </div>
