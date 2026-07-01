@@ -4,7 +4,7 @@ import { useAuthContext } from '../hooks/useAuthContext'
 const Chatbot = () => {
     const { user } = useAuthContext()
     const [message, setMessage] = useState('')
-    const [reply, setReply] = useState('')
+    const [reply, setReply] = useState(null)
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState(null)
 
@@ -30,7 +30,7 @@ const Chatbot = () => {
                 throw new Error(data.message || 'Something went wrong')
             }
 
-            setReply(data.reply)
+            setReply(data)
         } catch (err) {
             setError(err.message)
         } finally {
@@ -55,7 +55,18 @@ const Chatbot = () => {
             </button>
 
             {error && <div className="error">{error}</div>}
-            {reply && <div className="success">{reply}</div>}
+            {reply && (
+                <div className="success">
+                    <p>{reply.reply}</p>
+                    {reply.points?.length > 0 && (
+                        <ul>
+                            {reply.points.map((point, i) => (
+                                <li key={i}>{point}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
         </div>
     )
 }
