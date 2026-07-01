@@ -1,6 +1,6 @@
 # 💪 Workout Buddy
 
-A full-stack MERN app for logging and tracking personal workouts. Authenticated users can create, view, update, and delete workouts, and manage their profile.
+A full-stack MERN app for logging and tracking personal workouts. Authenticated users can create, view, update, and delete workouts, manage their profile, and chat with FitBot, an AI fitness coach.
 
 🚀 **[Live Demo](https://workout-buddy-mern-six.vercel.app/)**
 
@@ -12,6 +12,8 @@ A full-stack MERN app for logging and tracking personal workouts. Authenticated 
 - Create, view, edit, and delete workouts
 - Profile management (update name, email, password)
 - Workouts scoped per user — no one else sees yours
+- FitBot — an AI fitness chatbot (Google Gemini) that answers fitness questions with structured, schema-validated replies
+- Light/dark theme toggle
 - Responsive UI across mobile, tablet, and desktop
 
 ---
@@ -19,7 +21,7 @@ A full-stack MERN app for logging and tracking personal workouts. Authenticated 
 ## Tech Stack
 
 **Frontend** — React, Vite, React Router, Context API, date-fns  
-**Backend** — Node.js, Express, MongoDB, Mongoose, JWT, bcrypt  
+**Backend** — Node.js, Express, MongoDB, Mongoose, JWT, bcrypt, Google Gemini (`@google/genai`), Zod  
 **Deployment** — Vercel (frontend), Render (backend)  
 **Containerisation** — Docker, Docker Compose
 
@@ -32,18 +34,18 @@ workout-buddy-mern/
 ├── docker-compose.yaml
 ├── backend/
 │   ├── Dockerfile
-│   ├── controllers/      # workoutController, userController
+│   ├── controllers/      # workoutController, userController, chatbotController
 │   ├── middleware/        # requireAuth (JWT verification)
 │   ├── models/           # WorkoutModel, userModel
-│   ├── routes/           # workouts.js, user.js
+│   ├── routes/           # workouts.js, user.js, chatbot.js
 │   └── server.js
 └── frontend/
     ├── Dockerfile
     └── src/
         ├── components/   # Navbar, WorkoutDetails, WorkoutForm
-        ├── context/      # AuthContext, WorkoutContext
-        ├── hooks/        # useLogin, useSignup, useLogout, useUpdateProfile
-        └── pages/        # Home, Login, Signup, Profile
+        ├── context/      # AuthContext, WorkoutContext, ThemeContext
+        ├── hooks/        # useLogin, useSignup, useLogout, useUpdateProfile, useTheme
+        └── pages/        # Home, Login, Signup, Profile, Chatbot
 ```
 
 ---
@@ -69,6 +71,7 @@ Create a `.env` file (see `.env.example`):
 PORT=4000
 MONGO_URI=your_mongodb_atlas_connection_string
 SECRET=your_jwt_secret
+GEMINI_API_KEY=your_google_gemini_api_key
 ```
 
 ```bash
@@ -133,12 +136,18 @@ docker compose up --build
 | PATCH | `/api/workouts/:id` | Protected | Update a workout |
 | DELETE | `/api/workouts/:id` | Protected | Delete a workout |
 
+### Chatbot
+
+| Method | Route | Access | Description |
+|--------|-------|--------|-------------|
+| POST | `/api/chatbot` | Protected | Send a message to FitBot, get a structured `{ reply, points? }` response |
+
 ---
 
 ## Deployment
 
 - **Frontend** deployed on [Vercel](https://vercel.com) — set `VITE_API_URL` to your Render backend URL in environment variables
-- **Backend** deployed on [Render](https://render.com) — set `MONGO_URI`, `SECRET`, and `PORT` in environment variables
+- **Backend** deployed on [Render](https://render.com) — set `MONGO_URI`, `SECRET`, `PORT`, and `GEMINI_API_KEY` in environment variables
 
 ---
 

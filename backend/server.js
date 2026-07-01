@@ -4,6 +4,7 @@ const express = require('express')
 const mongoose = require('mongoose')
 const workoutRoutes = require('./routes/workouts')
 const userRoutes = require('./routes/user')
+const chatbotRoutes = require('./routes/chatbot')
 const cors = require('cors')
 
 
@@ -37,7 +38,8 @@ app.get('/', (req, res) => {
     res.json({ status: 'OK', message: 'Workout Buddy API is running' })
 })
 app.use('/api/workouts', workoutRoutes) 
-app.use('/api/user', userRoutes) 
+app.use('/api/user', userRoutes)
+app.use('/api/chatbot', chatbotRoutes)
 
 // connect to db
 mongoose.connect(process.env.MONGO_URI)

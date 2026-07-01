@@ -131,10 +131,16 @@ input.error {
 nav {
   display: flex;
   align-items: center;
+  gap: 20px;
+}
+
+nav > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 nav a {
-  margin-left: 10px;
   color: var(--text-primary);
 }
 
@@ -151,7 +157,19 @@ nav button {
   font-family: "Poppins";
   cursor: pointer;
   font-size: 1em;
-  margin-left: 10px;
+}
+
+.nav-btn-link {
+  background: var(--nav-btn-bg);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 0.95em;
+  text-decoration: none;
+}
+.nav-btn-link:hover {
+  background: var(--border);
 }
 
 /* theme toggle button */
@@ -205,15 +223,12 @@ div.success {
     grid-template-columns: 1fr;
     gap: 30px;
   }
-  nav > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+  nav {
     gap: 10px;
   }
-  nav a,
-  nav button {
-    margin-left: 0;
+  nav > div {
+    flex-wrap: wrap;
+    gap: 8px;
   }
   form.signup,
   form.login,
